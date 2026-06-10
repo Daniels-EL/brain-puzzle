@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#7c5cff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Brain Puzzle">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Quick brain puzzles you can play anywhere — even offline.">
+  <title>Brain Puzzle</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">🧠</span>
+        <h1>Brain Puzzle</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn-icon" id="sound-toggle" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+        <div class="stats-bar">
+          <div class="stat">
+            <span class="stat-label">Score</span>
+            <span class="stat-value" id="total-score">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Streak</span>
+            <span class="stat-value" id="streak">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Best</span>
+            <span class="stat-value" id="best-score">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Home Screen -->
+      <section id="screen-home" class="screen active">
+        <p class="tagline">Train your mind with quick, addictive puzzles</p>
+
+        <button class="daily-banner" id="daily-banner">
+          <span class="daily-icon">📅</span>
+          <div class="daily-info">
+            <span class="daily-title">Daily Challenge</span>
+            <span class="daily-desc" id="daily-banner-text">5 puzzles · same for everyone today</span>
+          </div>
+          <span class="daily-badge" id="daily-badge"></span>
+        </button>
+
+        <button class="mode-card multiplayer-card" id="multiplayer-btn">
+          <span class="card-icon">⚔️</span>
+          <span class="card-title">Multiplayer Battle</span>
+          <span class="card-desc">2-player hot-seat · 5 rounds</span>
+        </button>
+
+        <h3 class="section-label">Solo Puzzles</h3>
+        <div class="puzzle-grid">
+          <button class="puzzle-card" data-game="memory">
+            <span class="card-icon">🔲</span>
+            <span class="card-title">Memory Tiles</span>
+            <span class="card-desc">Watch & repeat the pattern</span>
+          </button>
+          <button class="puzzle-card" data-game="math">
+            <span class="card-icon">🔢</span>
+            <span class="card-title">Quick Math</span>
+            <span class="card-desc">Solve before time runs out</span>
+          </button>
+          <button class="puzzle-card" data-game="odd">
+            <span class="card-icon">👁️</span>
+            <span class="card-title">Odd One Out</span>
+            <span class="card-desc">Spot the different tile</span>
+          </button>
+          <button class="puzzle-card" data-game="sequence">
+            <span class="card-icon">🎯</span>
+            <span class="card-title">Tap Order</span>
+            <span class="card-desc">Tap numbers in sequence</span>
+          </button>
+          <button class="puzzle-card" data-game="word">
+            <span class="card-icon">📝</span>
+            <span class="card-title">Word Scramble</span>
+            <span class="card-desc">Unscramble the letters</span>
+          </button>
+          <button class="puzzle-card" data-game="color">
+            <span class="card-icon">🎨</span>
+            <span class="card-title">Color Match</span>
+            <span class="card-desc">Tap the ink color, not the word</span>
+          </button>
+          <button class="puzzle-card" data-game="reaction">
+            <span class="card-icon">⚡</span>
+            <span class="card-title">Reaction</span>
+            <span class="card-desc">Tap when it turns green</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Daily Challenge -->
+      <section id="screen-daily" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Daily Challenge</h2>
+          <span class="level-badge" id="daily-date"></span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="daily-progress"></div>
+        </div>
+        <p class="game-instruction" id="daily-instruction">Puzzle <span id="daily-step">1</span> of 5</p>
+        <div id="daily-game-area"></div>
+      </section>
+
+      <!-- Multiplayer Setup -->
+      <section id="screen-multi-setup" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Battle Setup</h2>
+        </div>
+        <p class="game-instruction">Enter player names for hot-seat battle</p>
+        <div class="player-inputs">
+          <label class="input-label">
+            Player 1
+            <input type="text" id="p1-name" class="text-input" placeholder="Player 1" maxlength="12">
+          </label>
+          <label class="input-label">
+            Player 2
+            <input type="text" id="p2-name" class="text-input" placeholder="Player 2" maxlength="12">
+          </label>
+        </div>
+        <button class="btn btn-primary" id="multi-start">Start Battle</button>
+      </section>
+
+      <!-- Multiplayer Battle -->
+      <section id="screen-multi" class="screen">
+        <div class="game-header">
+          <button class="btn-back" id="multi-quit">← Quit</button>
+          <h2 id="multi-round-label">Round 1/5</h2>
+          <span class="level-badge" id="multi-turn"></span>
+        </div>
+        <div class="scoreboard">
+          <div class="score-player" id="sb-p1">
+            <span class="sp-name" id="sb-p1-name">P1</span>
+            <span class="sp-score" id="sb-p1-score">0</span>
+          </div>
+          <div class="score-vs">VS</div>
+          <div class="score-player" id="sb-p2">
+            <span class="sp-name" id="sb-p2-name">P2</span>
+            <span class="sp-score" id="sb-p2-score">0</span>
+          </div>
+        </div>
+        <div id="multi-game-area"></div>
+      </section>
+
+      <!-- Multiplayer Results -->
+      <section id="screen-multi-result" class="screen">
+        <div class="result-hero" id="result-hero">
+          <span class="result-trophy">🏆</span>
+          <h2 id="result-winner">Player 1 Wins!</h2>
+          <p id="result-scores">100 — 80</p>
+        </div>
+        <div class="scoreboard final-board">
+          <div class="score-player">
+            <span class="sp-name" id="final-p1-name">P1</span>
+            <span class="sp-score" id="final-p1-score">0</span>
+          </div>
+          <div class="score-vs">VS</div>
+          <div class="score-player">
+            <span class="sp-name" id="final-p2-name">P2</span>
+            <span class="sp-score" id="final-p2-score">0</span>
+          </div>
+        </div>
+        <button class="btn btn-primary" id="share-result">Share Result</button>
+        <button class="btn btn-secondary" id="rematch-btn">Rematch</button>
+        <button class="btn btn-ghost" data-back>Home</button>
+      </section>
+
+      <!-- Memory Tiles -->
+      <section id="screen-memory" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Memory Tiles</h2>
+          <span class="level-badge">Level <span id="memory-level">1</span></span>
+        </div>
+        <p class="game-instruction" id="memory-instruction">Watch the pattern, then repeat it!</p>
+        <div class="memory-grid" id="memory-grid"></div>
+        <div class="game-actions">
+          <button class="btn btn-primary" id="memory-start">Start Round</button>
+        </div>
+      </section>
+
+      <!-- Quick Math -->
+      <section id="screen-math" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Quick Math</h2>
+          <span class="timer" id="math-timer">10</span>
+        </div>
+        <div class="math-problem" id="math-problem">?</div>
+        <div class="math-options" id="math-options"></div>
+      </section>
+
+      <!-- Odd One Out -->
+      <section id="screen-odd" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Odd One Out</h2>
+          <span class="level-badge">Round <span id="odd-round">1</span></span>
+        </div>
+        <p class="game-instruction">Find the tile that doesn't belong</p>
+        <div class="odd-grid" id="odd-grid"></div>
+      </section>
+
+      <!-- Tap Order -->
+      <section id="screen-sequence" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Tap Order</h2>
+          <span class="timer" id="seq-timer">15</span>
+        </div>
+        <p class="game-instruction">Tap numbers from <strong>1</strong> to <strong id="seq-count">5</strong> in order</p>
+        <div class="sequence-grid" id="sequence-grid"></div>
+      </section>
+
+      <!-- Word Scramble -->
+      <section id="screen-word" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Word Scramble</h2>
+          <span class="timer" id="word-timer">15</span>
+        </div>
+        <div class="scramble-word" id="scramble-word">?????</div>
+        <div class="math-options" id="word-options"></div>
+      </section>
+
+      <!-- Color Match -->
+      <section id="screen-color" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Color Match</h2>
+          <span class="level-badge">Round <span id="color-round">1</span></span>
+        </div>
+        <p class="game-instruction">Tap the <strong>ink color</strong>, not the word meaning</p>
+        <div class="stroop-word" id="stroop-word">RED</div>
+        <div class="color-options" id="color-options"></div>
+      </section>
+
+      <!-- Reaction -->
+      <section id="screen-reaction" class="screen">
+        <div class="game-header">
+          <button class="btn-back" data-back>← Back</button>
+          <h2>Reaction</h2>
+          <span class="level-badge">Round <span id="reaction-round">1</span></span>
+        </div>
+        <p class="game-instruction" id="reaction-instruction">Wait for green, then tap!</p>
+        <button class="reaction-circle" id="reaction-circle" aria-label="Reaction target"></button>
+        <p class="reaction-time" id="reaction-time"></p>
+      </section>
+    </main>
+
+    <div class="feedback" id="feedback" aria-hidden="true">
+      <span class="feedback-text" id="feedback-text"></span>
+    </div>
+
+    <div class="install-banner" id="install-banner">
+      <div class="install-content">
+        <span class="install-icon">📲</span>
+        <p class="install-text">Install Brain Puzzle for offline play on the go</p>
+      </div>
+      <div class="install-actions">
+        <button class="btn btn-install" id="install-btn">Install</button>
+        <button class="btn-install-dismiss" id="install-dismiss" aria-label="Dismiss">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>
