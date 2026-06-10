@@ -57,14 +57,15 @@ Then visit `http://localhost:8080`.
 
 Your game will be live at:
 
-**`https://YOUR-USERNAME.github.io/brain-puzzle/`**
+**https://Daniels-EL.github.io/brain-puzzle/**
 
 ### Manual deploy
 
 ```bash
 gh auth login
+git remote add origin https://github.com/Daniels-EL/brain-puzzle.git
 gh repo create brain-puzzle --public --source=. --remote=origin --push
-gh api -X PUT repos/YOUR-USERNAME/brain-puzzle/pages -f build_type=workflow
+gh api -X PUT repos/Daniels-EL/brain-puzzle/pages -f build_type=workflow
 ```
 
 The workflow in `.github/workflows/deploy.yml` publishes automatically on every push to `main`.
