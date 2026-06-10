@@ -49,19 +49,22 @@ Then visit `http://localhost:8080`.
 
 ## GitHub Pages (play anywhere)
 
-Live URL after deploy: `https://Daniels-EL.github.io/brain-puzzle/`
+### One-click deploy
 
-### Deploy steps
+1. Double-click **`deploy-github.bat`**
+2. Log in to GitHub when prompted (browser opens)
+3. Wait ~1–2 minutes for the workflow to finish
+
+Your game will be live at:
+
+**`https://YOUR-USERNAME.github.io/brain-puzzle/`**
+
+### Manual deploy
 
 ```bash
-git init
-git add .
-git commit -m "Deploy Brain Puzzle to GitHub Pages"
-git branch -M main
-git remote add origin https://github.com/Daniels-EL/brain-puzzle.git
-git push -u origin main
+gh auth login
+gh repo create brain-puzzle --public --source=. --remote=origin --push
+gh api -X PUT repos/YOUR-USERNAME/brain-puzzle/pages -f build_type=workflow
 ```
-
-Then in GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 The workflow in `.github/workflows/deploy.yml` publishes automatically on every push to `main`.
